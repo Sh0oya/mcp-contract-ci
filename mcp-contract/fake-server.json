@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "protocolVersion": "2025-06-18",
+  "server": "fake-server",
+  "tools": {
+    "create_ticket": {
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Open a support ticket.",
+      "inputSchema": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "name": "create_ticket"
+    },
+    "get_weather": {
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "description": "Current weather for a city.",
+      "inputSchema": {
+        "properties": {
+          "city": {
+            "description": "City name",
+            "type": "string"
+          },
+          "units": {
+            "default": "metric",
+            "enum": [
+              "metric",
+              "imperial"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "type": "object"
+      },
+      "name": "get_weather",
+      "outputSchema": {
+        "properties": {
+          "conditions": {
+            "type": "string"
+          },
+          "temperature": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "temperature",
+          "conditions"
+        ],
+        "type": "object"
+      },
+      "title": "Weather lookup"
+    },
+    "list_projects": {
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "description": "List the projects you can access.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "list_projects"
+    },
+    "search_docs": {
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "description": "Full-text search in the documentation.",
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "search_docs"
+    }
+  }
+}

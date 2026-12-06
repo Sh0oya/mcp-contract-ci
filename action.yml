@@ -1,0 +1,58 @@
+name: MCP contract check
+description: Fail the job when an MCP server's tool contract (tools/list + schemas) regresses against the committed snapshot.
+author: Mathieu Haye
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  config:
+    description: Path to the contract file.
+    required: false
+    default: mcp-contract.yml
+  server:
+    description: Check only this server from the contract file (all servers when empty).
+    required: false
+    default: ""
+  strict:
+    description: Fail on warnings too (description, title or annotation changes).
+    required: false
+    default: "false"
+  probe:
+    description: Also call the read-only tools listed under `probe:` in the contract file.
+    required: false
+    default: "false"
+  working-directory:
+    description: Directory to run the check from.
+    required: false
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - name: Install mcp-contract-ci
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        if command -v pipx >/dev/null 2>&1; then
+          pipx install --force "$ACTION_PATH" >/dev/null
+        else
+          python3 -m pip install --quiet --disable-pip-version-check "$ACTION_PATH"
+        fi
+        mcp-contract-ci --version
+
+    - name: Check the MCP contract
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_SERVER: ${{ inputs.server }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_PROBE: ${{ inputs.probe }}
+      run: |
+        args=(check --format github --config "$INPUT_CONFIG")
+        if [ -n "$INPUT_SERVER" ]; then args+=(--server "$INPUT_SERVER"); fi
+        if [ "$INPUT_STRICT" = "true" ]; then args+=(--strict); fi
+        if [ "$INPUT_PROBE" = "true" ]; then args+=(--probe); fi
+        mcp-contract-ci "${args[@]}"

@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: mcp-contract-ci
+abstract: >-
+  A contract test for MCP servers, shipped as a CLI and a GitHub Action. It
+  snapshots the server's tool contract (tools/list: tool names, inputSchema and
+  outputSchema) and fails a pull request when a change would break existing
+  clients.
+authors:
+  - given-names: Mathieu
+    family-names: Haye
+    website: https://mathieuhaye.fr
+repository-code: https://github.com/Sh0oya/mcp-contract-ci
+license: MIT
+version: 0.1.0
+keywords:
+  - mcp
+  - model-context-protocol
+  - contract-testing
+  - breaking-changes
+  - json-schema
+  - github-action

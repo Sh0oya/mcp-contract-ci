@@ -1,0 +1,14 @@
+# The contract this repository checks on itself: the fake MCP server in tests/fake_server.
+# CI runs `mcp-contract-ci check` against it with the committed snapshot below.
+servers:
+  - name: fake-server
+    transport: stdio
+    command: python
+    args: ["tests/fake_server/server.py", "--page-size", "2", "--stderr-noise"]
+    snapshot: mcp-contract/fake-server.json
+    timeout: 20
+    # Optional read-only calls, only with `check --probe`. Never write tools.
+    probe:
+      - tool: get_weather
+        arguments: { city: Paris }
+      - list_projects

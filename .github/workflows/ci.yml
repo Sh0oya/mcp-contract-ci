@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Tests
+        run: pytest -q
+
+  contract:
+    # The demo: this repository's own Action, checking the fake MCP server against the committed snapshot.
+    name: Contract check (demo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the contract with the Action
+        uses: ./
+        with:
+          probe: "true"
+      - name: A breaking change must fail the check (exit 1)
+        env:
+          FAKE_MCP_VARIANT: required
+        run: |
+          set +e
+          mcp-contract-ci check
+          code=$?
+          echo "exit code: $code"
+          test "$code" -eq 1
+      - name: A description-only change warns but passes (exit 0)
+        env:
+          FAKE_MCP_VARIANT: description
+        run: mcp-contract-ci check

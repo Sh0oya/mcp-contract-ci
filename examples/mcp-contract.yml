@@ -1,0 +1,37 @@
+# mcp-contract.yml: commit this file and the snapshots it points to.
+# Paths are relative to this file. Secrets come from the environment: ${VAR} or ${VAR:-default}.
+# A ${VAR} that is not set stops the run with an explicit error (exit 2), never a silent empty value.
+
+defaults:
+  timeout: 30                 # seconds, per request
+  on_new_tool: fail           # fail | warn (a new tool changes the contract)
+  on_metadata_change: warn    # warn | fail | ignore (description or title changes)
+
+servers:
+  # A local server started over stdio. Logs on stderr are fine; stdout must be JSON-RPC only.
+  - name: example
+    transport: stdio
+    command: python
+    args: ["-m", "my_mcp_server"]
+    env:
+      EXAMPLE_TOKEN: ${EXAMPLE_TOKEN}
+    snapshot: mcp-contract/example.json
+    # probe:                  # optional, used only with `check --probe`
+    #   - list_projects       # read-only tools only; tools marked destructive are refused
+    #   - tool: get_weather
+    #     arguments: { city: Paris }
+
+  # A server published with the npm or uv tool runners works the same way.
+  - name: docs
+    command: npx
+    args: ["-y", "@example/docs-mcp-server"]
+    snapshot: mcp-contract/docs.json
+
+  # A remote server over Streamable HTTP. Never write a token in clear here.
+  - name: crm
+    transport: http
+    url: https://mcp.example.com/mcp
+    headers:
+      Authorization: Bearer ${CRM_MCP_TOKEN}
+    snapshot: mcp-contract/crm.json
+    on_new_tool: warn

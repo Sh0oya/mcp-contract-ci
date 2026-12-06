@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-contract-ci"
+version = "0.1.0"
+description = "Contract tests for MCP servers: snapshot the tool contract (tools/list names and JSON schemas) and fail CI when a change breaks clients."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mathieu Haye" }]
+keywords = [
+  "mcp", "model-context-protocol", "mcp-server", "contract-testing", "breaking-changes", "snapshot-testing",
+  "schema-diff", "json-schema", "ci", "github-action", "ai-agents",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+mcp-contract-ci = "mcp_contract_ci.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Sh0oya/mcp-contract-ci"
+Repository = "https://github.com/Sh0oya/mcp-contract-ci"
+Issues = "https://github.com/Sh0oya/mcp-contract-ci/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
