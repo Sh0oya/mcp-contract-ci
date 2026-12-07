@@ -1,15 +1,22 @@
 # mcp-contract-ci
 
+Catch breaking MCP tool changes in the pull request, before your clients do.
+
 [![CI](https://github.com/Sh0oya/mcp-contract-ci/actions/workflows/ci.yml/badge.svg)](https://github.com/Sh0oya/mcp-contract-ci/actions/workflows/ci.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![MCP 2025-06-18](https://img.shields.io/badge/MCP-2025--06--18-purple)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-available-2088FF?logo=githubactions&logoColor=white)](#github-action)
 
 **mcp-contract-ci** is a contract test for [MCP](https://modelcontextprotocol.io/specification/2025-06-18) servers, shipped as a CLI and a GitHub Action. It snapshots the server's **tool contract** (the `tools/list` result: tool names, `inputSchema` and `outputSchema`) and **fails a pull request** when a change would break existing clients, such as a removed tool or a new required field. It works over stdio and Streamable HTTP.
 
 If you ship or consume an MCP server, a renamed tool or a newly required field can break every client that already talks to it. This tool records `tools/list` and compares the live server to a committed snapshot. It is a contract test, not a fuzzer: it does not invent inputs or call write tools in CI.
 
 Inspired by the MCP testing work [Pelle Brændgaard (@PelleB)](https://x.com/PelleB/status/2126300490510082529) published with Blofeld. This project reimplements a narrower CI idea. It is not a copy of that repository.
+
+![Terminal output of mcp-contract-ci check: BREAKING, get_weather, inputSchema.properties.country, new required property country. Result: FAIL.](https://raw.githubusercontent.com/Sh0oya/mcp-contract-ci/main/docs/images/breaking-change.png)
+
+<sub>Output of `mcp-contract-ci check` when a change adds a required `country` argument to `get_weather` (the fake server in `tests/fake_server`, `required` variant).</sub>
 
 ## Quick start
 
@@ -110,9 +117,9 @@ jobs:
   contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Set up whatever your server needs to start (Python, Node, uv...).
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -e .
@@ -254,7 +261,7 @@ The fake server (`tests/fake_server/server.py`, standard library only) can pagin
 
 ## Related tools
 
-Two other tools for AI coding agents, by the same author:
+Part of a set of three small tools for AI coding agents, by the same author. The other two:
 
 - [agent-stack-lint](https://github.com/Sh0oya/agent-stack-lint): read-only lint for Claude Code, Cursor and Codex config, including MCP servers declared twice.
 - [agent-secrets-hooks](https://github.com/Sh0oya/agent-secrets-hooks): Claude Code hooks that let the agent see environment variable names, never their values.
